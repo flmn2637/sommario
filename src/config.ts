@@ -6,8 +6,8 @@ const envSchema = z.object({
   DISCORD_TOKEN: z.string().min(1),
   DISCORD_CLIENT_ID: z.string().min(1),
   DISCORD_GUILD_ID: z.string().optional(),
-  ANTHROPIC_API_KEY: z.string().min(1),
-  CLAUDE_MODEL: z.string().default('claude-opus-5'),
+  GEMINI_API_KEY: z.string().min(1),
+  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
   MAX_MESSAGES: z.coerce.number().int().positive().default(500),
   MAX_MESSAGES_HARD_CAP: z.coerce.number().int().positive().default(2000),
   PROMPT_PATH: z.string().default('PROMPT.md'),
@@ -31,9 +31,9 @@ export const config = {
     clientId: env.DISCORD_CLIENT_ID,
     guildId: env.DISCORD_GUILD_ID,
   },
-  anthropic: {
-    apiKey: env.ANTHROPIC_API_KEY,
-    model: env.CLAUDE_MODEL,
+  gemini: {
+    apiKey: env.GEMINI_API_KEY,
+    model: env.GEMINI_MODEL,
   },
   summarizer: {
     maxMessages: env.MAX_MESSAGES,

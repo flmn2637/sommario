@@ -1,9 +1,9 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenAI } from '@google/genai';
 import fs from 'fs';
 import path from 'path';
 import { config } from '../config';
 
-const client = new Anthropic({ apiKey: config.anthropic.apiKey });
+const client = new GoogleGenAI({ apiKey: config.gemini.apiKey });
 
 // PROMPT_PATH（既定: プロジェクトルートの PROMPT.md）が無い場合のフォールバック
 const DEFAULT_SYSTEM_PROMPT = `あなたはDiscordチャンネルの会話ログを要約するアシスタントです。
@@ -30,20 +30,13 @@ function loadSystemPrompt(): string {
 export async function summarizeTranscript(lines: string[]): Promise<string> {
   const transcript = lines.join('\n');
 
-  const response = await client.messages.create({
-    model: config.anthropic.model,
-    max_tokens: 8192,
-    system: loadSystemPrompt(),
-    messages: [
-      {
-        role: 'user',
-        content: `以下はDiscordチャンネルの会話ログです。要約してください。\n\n${transcript}`,
-      },
-    ],
+  const response = await client.models.generateContent({
+    model: config.gemini.model,
+    contents: `以下はDiscordチャンネルの会話ログです。要約してください。\n\n${transcript}`,
+    config: {
+      systemInstruction: loadSystemPrompt(),
+    },
   });
 
-  const textBlock = response.content.find(
-    (block): block is Anthropic.TextBlock => block.type === 'text',
-  );
-  return textBlock?.text ?? '要約を生成できませんでした。';
+  return response.text?.trim() || '要約を生成できませんでした。';
 }

@@ -1,10 +1,10 @@
 import { SlashCommandBuilder } from 'discord.js';
 import type { ChatInputCommandInteraction, TextBasedChannel } from 'discord.js';
-import Anthropic from '@anthropic-ai/sdk';
+import { ApiError } from '@google/genai';
 import type { Command } from '../types';
 import { config } from '../../config';
 import { fetchChannelTranscript } from '../../discord/fetchTranscript';
-import { summarizeTranscript } from '../../claude/summarize';
+import { summarizeTranscript } from '../../gemini/summarize';
 import { errorEmbed, infoEmbed } from '../../utils/embeds';
 
 export const summarize: Command = {
@@ -73,8 +73,10 @@ function formatRange(oldest?: Date, newest?: Date): string {
 }
 
 function describeError(err: unknown): string {
-  if (err instanceof Anthropic.AuthenticationError) return 'Claude APIの認証に失敗しました。';
-  if (err instanceof Anthropic.RateLimitError) return 'Claude APIのレート制限に達しました。しばらくしてから再試行してください。';
-  if (err instanceof Anthropic.APIError) return `Claude APIエラー: ${err.message}`;
+  if (err instanceof ApiError) {
+    if (err.status === 401 || err.status === 403) return 'Gemini APIの認証に失敗しました。';
+    if (err.status === 429) return 'Gemini APIのレート制限（無料枠の上限）に達しました。しばらくしてから再試行してください。';
+    return `Gemini APIエラー: ${err.message}`;
+  }
   return '要約中に予期しないエラーが発生しました。';
 }
